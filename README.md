@@ -42,33 +42,9 @@ Modern industrial processes rely on **data-driven fault detectors** (e.g., DAE-P
 
 The work focuses on a security gap that is easy to overlook in industrial CPS: an attacker may target the **fault-monitoring layer itself**, not only the controller or physical process. Instead of directly destabilizing the plant, the attacker manipulates detector inputs so that the monitoring system produces misleading alarm behavior.
 
-```mermaid
-flowchart LR
-    P[Industrial Process] --> S[Sensor Measurements]
-    S --> D[Data-Driven Fault Detector]
-    D --> A[Alarm / Operator Decision]
+The attack/defense story follows three main stages:
 
-    X[FDIA Attacker] -->|Sparse sensor manipulation| S
-
-    subgraph Attack Design
-      T[Temporal Trigger]
-      SP[Spatial Trigger]
-      G[Adaptive Amplitude / Direction]
-      F[Target Alarm Frequency]
-      T --> G
-      SP --> G
-      F --> G
-    end
-
-    G --> X
-
-    subgraph Lightweight Defense
-      AT[Adaptive Thresholding]
-      DT[Delay-Timer Mechanism]
-    end
-
-    D --> AT --> DT --> A
-```
+> **Temporal–spatial triggering → bounded adaptive FDIA generation → lightweight post-processing defense**
 
 ### 1. Targeting the Monitoring Layer
 
@@ -76,21 +52,37 @@ The attack is designed around industrial fault detectors such as **KPCA** and **
 
 ### 2. Temporal–Spatial Triggering
 
-The FDIA is activated intermittently using complementary triggering conditions:
+The attack signal combines **temporal** and **spatial/statistical** triggering so that the FDIA is activated only when one of the triggering conditions is satisfied.
 
-- **Temporal triggering** controls when the attack is active, creating periodic or burst-like behavior.
-- **Spatial/statistical triggering** exploits moments when the detector statistic is vulnerable to threshold crossing.
+- **Temporal triggering** creates intermittent attack windows and controls the burst duration/duty cycle.
+- **Spatial triggering** uses the detector statistic relative to a data-driven quantile threshold to identify moments favorable for attack activation.
+- The two conditions are merged through a gating rule, enabling intermittent and targeted manipulation under limited attack resources.
 
-This combination allows the attacker to induce repeated alarm transitions while limiting unnecessary perturbations.
+This mechanism is designed to induce repeated threshold crossings and chattering-alarm behavior without continuously perturbing the monitored process.
 
 ### 3. Adaptive Attack Generation
 
-The attack amplitude is adjusted according to the distance between the current monitoring statistic and the detector threshold. A bounded/saturated perturbation is then applied to selected sensitive channels.
+The overall FDIA generation rule forms a **closed-loop attack design** using the attacked monitoring statistic as feedback.
 
-Conceptually, the attack pipeline is:
+The signal passes through three stages:
+
+1. **Proportional regulation** — the raw attack gain is tuned according to the distance between the current SPE and its threshold.
+2. **Saturation** — the perturbation is clipped inside a bounded attack range.
+3. **Multiplicative gating** — the attack is activated only when the temporal/spatial triggering condition is satisfied.
+
+Conceptually:
 
 ```text
-Detector statistic → trigger decision → adaptive amplitude → bounded injection → alarm response
+SPE / threshold distance
+        ↓
+proportional amplitude tuning
+        ↓
+bounded saturation
+        ↓
+temporal–spatial gating
+        ↓
+FDIA signal
+        ↺ attacked SPE feedback
 ```
 
 ### 4. Alarm-Frequency Manipulation
@@ -99,12 +91,16 @@ A central contribution is the mapping between attack parameters and the resultin
 
 ### 5. Lightweight Defense
 
-The countermeasure is deliberately designed as a **post-processing defense**, avoiding model retraining or internal detector modification:
+The defense is deliberately designed as a **lightweight post-processing layer**, requiring **no model retraining** and **no access to internal detector information**.
 
-- **Adaptive thresholding** suppresses rapid repeated alarm toggling.
-- **Delay-timer logic** enforces consecutive evidence before confirming an alarm transition.
+Its design is motivated by industrial alarm-management requirements such as **ISA-18.2** and **EEMUA 191**, which emphasize controlling alarm rates and avoiding chattering or very short-duration alarms.
 
-This makes the defense compatible with existing monitoring architectures and alarm-management requirements.
+The defense is deployed between the fault detector and the alarm-management system:
+
+- **Module 1 — Adaptive Thresholding:** updates the decision threshold using recent alarm-rate behavior to suppress repeated toggling.
+- **Module 2 — Delay-Timer Mechanism:** requires consecutive exceedance evidence before confirming an alarm transition.
+
+The result is a detector-agnostic defense architecture that can be layered onto existing monitoring systems without modifying the original detector structure.
 
 ### 6. Experimental Validation
 
