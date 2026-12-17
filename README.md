@@ -1,6 +1,6 @@
 # FDIA Alarm Defense — False Data Injection Attacks on Industrial Fault Detectors
 
-[![IEEE TII](https://img.shields.io/badge/IEEE%20TII-Published-blue)](https://ieeexplore.ieee.org)
+[![IEEE TII](https://img.shields.io/badge/IEEE%20TII-Published-blue)](https://doi.org/10.1109/TII.2026.3706853)
 [![Python](https://img.shields.io/badge/Python-3.8%2B-green)](https://www.python.org)
 [![Platform](https://img.shields.io/badge/Benchmark-Tennessee%20Eastman%20Process-orange)](https://www.kaggle.com/datasets/averkij/tennessee-eastman-process-simulation-dataset)
 [![License](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
@@ -13,14 +13,15 @@
 >
 > Yuchen Jiang\*, **Christian E. Bamogo**, André M. H. Teixeira, Jingwei Dong, Hao Wang, Ming Liu, and Hao Luo
 >
-> *IEEE Transactions on Industrial Informatics* — Accepted for publication, 2026
-> Paper ID: TII-26-5321
+> *IEEE Transactions on Industrial Informatics*, vol. 22, no. 11, pp. 10289–10300, Nov. 2026
+>
+> DOI: [10.1109/TII.2026.3706853](https://doi.org/10.1109/TII.2026.3706853)
 
 ---
 
 ## 🔍 Overview
 
-This repository contains the full implementation of the research presented in the paper above.
+This repository provides research code, reproducibility materials, and selected experiments associated with the paper above.
 
 Modern industrial processes rely on **data-driven fault detectors** (e.g., DAE-PCA, KPCA) to trigger alarms when anomalies occur. This work exposes a critical and previously underexplored vulnerability: **False Data Injection Attacks (FDIAs) can maliciously inflate the False Alarm Rate (FAR) of these detectors**, causing alarm flooding and misleading operators into unnecessary fault searches.
 
@@ -170,15 +171,14 @@ The FDIA scheme successfully elevates the FAR across all 21 TEP fault scenarios 
 
 ---
 
-## 🔮 Roadmap / Future Work
+## 🔮 Research Directions
 
-- [x] FDIA threat model on DAE-PCA detectors (this work)
-- [x] Chattering alarm attack with FAR control
-- [x] Delay-timer and threshold adaptation countermeasures
-- [ ] Extension to KPCA-based detectors
-- [ ] DRL-based adaptive attack generation (Chapter 3, in progress)
-- [ ] Real-time deployment on edge industrial hardware
-- [ ] Generalization to multi-sensor networked CPS
+- [x] FDIA threat model targeting data-driven industrial fault detectors
+- [x] Chattering-alarm attack design with controllable alarm frequency
+- [x] Delay-timer and threshold-adaptation countermeasures
+- [ ] Broader evaluation across additional fault-detection architectures
+- [ ] Attack–fault discrimination and resilient monitoring
+- [ ] Extension toward real-time and networked industrial CPS settings
 
 ---
 
@@ -194,7 +194,10 @@ If you use this code in your research, please cite our paper:
              and Dong, Jingwei and Wang, Hao and Liu, Ming and Luo, Hao},
   journal = {IEEE Transactions on Industrial Informatics},
   year    = {2026},
-  note    = {Accepted for publication, Paper ID: TII-26-5321}
+  volume  = {22},
+  number  = {11},
+  pages   = {10289--10300},
+  doi     = {10.1109/TII.2026.3706853}
 }
 ```
 
