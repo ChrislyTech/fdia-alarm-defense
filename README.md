@@ -38,6 +38,86 @@ Modern industrial processes rely on **data-driven fault detectors** (e.g., DAE-P
 
 ---
 
+## 🧭 Research Story / Method Overview
+
+The work focuses on a security gap that is easy to overlook in industrial CPS: an attacker may target the **fault-monitoring layer itself**, not only the controller or physical process. Instead of directly destabilizing the plant, the attacker manipulates detector inputs so that the monitoring system produces misleading alarm behavior.
+
+```mermaid
+flowchart LR
+    P[Industrial Process] --> S[Sensor Measurements]
+    S --> D[Data-Driven Fault Detector]
+    D --> A[Alarm / Operator Decision]
+
+    X[FDIA Attacker] -->|Sparse sensor manipulation| S
+
+    subgraph Attack Design
+      T[Temporal Trigger]
+      SP[Spatial Trigger]
+      G[Adaptive Amplitude / Direction]
+      F[Target Alarm Frequency]
+      T --> G
+      SP --> G
+      F --> G
+    end
+
+    G --> X
+
+    subgraph Lightweight Defense
+      AT[Adaptive Thresholding]
+      DT[Delay-Timer Mechanism]
+    end
+
+    D --> AT --> DT --> A
+```
+
+### 1. Targeting the Monitoring Layer
+
+The attack is designed around industrial fault detectors such as **KPCA** and **DAE-PCA**, where residual statistics are compared with learned thresholds to determine whether the process is normal or faulty. The threat model assumes limited channel access rather than unrestricted manipulation of the whole plant.
+
+### 2. Temporal–Spatial Triggering
+
+The FDIA is activated intermittently using complementary triggering conditions:
+
+- **Temporal triggering** controls when the attack is active, creating periodic or burst-like behavior.
+- **Spatial/statistical triggering** exploits moments when the detector statistic is vulnerable to threshold crossing.
+
+This combination allows the attacker to induce repeated alarm transitions while limiting unnecessary perturbations.
+
+### 3. Adaptive Attack Generation
+
+The attack amplitude is adjusted according to the distance between the current monitoring statistic and the detector threshold. A bounded/saturated perturbation is then applied to selected sensitive channels.
+
+Conceptually, the attack pipeline is:
+
+```text
+Detector statistic → trigger decision → adaptive amplitude → bounded injection → alarm response
+```
+
+### 4. Alarm-Frequency Manipulation
+
+A central contribution is the mapping between attack parameters and the resulting **alarm frequency / alarms per minute (APM)**. This makes the attack objective more operational than simply maximizing a detector statistic: the attacker can tune the disturbance toward a desired alarm behavior.
+
+### 5. Lightweight Defense
+
+The countermeasure is deliberately designed as a **post-processing defense**, avoiding model retraining or internal detector modification:
+
+- **Adaptive thresholding** suppresses rapid repeated alarm toggling.
+- **Delay-timer logic** enforces consecutive evidence before confirming an alarm transition.
+
+This makes the defense compatible with existing monitoring architectures and alarm-management requirements.
+
+### 6. Experimental Validation
+
+The methodology is evaluated on the **Tennessee Eastman Process (TEP)** across 21 fault scenarios. The experiments examine attack effectiveness, alarm-frequency mapping, and the suppression achieved by the proposed defense.
+
+| Attack behavior | Defense performance |
+|---|---|
+| ![FDIA-induced alarm behavior](figs/acf_spe_alarm.png) | ![Defended FAR across fault scenarios](figs/expC_defended_far_B.png) |
+
+The full result set, including FAR lift, attack calibration, and countermeasure figures, is available in [`figs/`](figs/).
+
+---
+
 ## 🏗️ Repository Structure
 
 ```
