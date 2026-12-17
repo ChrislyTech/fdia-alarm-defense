@@ -60,6 +60,12 @@ The attack signal combines **temporal** and **spatial/statistical** triggering s
 
 This mechanism is designed to induce repeated threshold crossings and chattering-alarm behavior without continuously perturbing the monitored process.
 
+<p align="center">
+  <a href="figs/method-temporal-spatial-trigger.webp">
+    <img src="figs/method-temporal-spatial-trigger.webp" alt="Temporal-spatial dual triggering mechanism" width="760">
+  </a>
+</p>
+
 ### 3. Adaptive Attack Generation
 
 The overall FDIA generation rule forms a **closed-loop attack design** using the attacked monitoring statistic as feedback.
@@ -85,6 +91,12 @@ FDIA signal
         ↺ attacked SPE feedback
 ```
 
+<p align="center">
+  <a href="figs/method-fdia-generation-rule.webp">
+    <img src="figs/method-fdia-generation-rule.webp" alt="Closed-loop FDIA generation rule" width="760">
+  </a>
+</p>
+
 ### 4. Alarm-Frequency Manipulation
 
 A central contribution is the mapping between attack parameters and the resulting **alarm frequency / alarms per minute (APM)**. This makes the attack objective more operational than simply maximizing a detector statistic: the attacker can tune the disturbance toward a desired alarm behavior.
@@ -101,6 +113,12 @@ The defense is deployed between the fault detector and the alarm-management syst
 - **Module 2 — Delay-Timer Mechanism:** requires consecutive exceedance evidence before confirming an alarm transition.
 
 The result is a detector-agnostic defense architecture that can be layered onto existing monitoring systems without modifying the original detector structure.
+
+<p align="center">
+  <a href="figs/method-lightweight-defense.webp">
+    <img src="figs/method-lightweight-defense.webp" alt="Lightweight post-processing defense strategy" width="760">
+  </a>
+</p>
 
 ### 6. Experimental Validation
 
